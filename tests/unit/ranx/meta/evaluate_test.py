@@ -6,6 +6,13 @@ from numba.typed import List
 from ranx import Qrels, Run, evaluate
 
 
+@pytest.mark.parametrize("qrels_cls,run_cls", [(dict, dict), (Qrels, dict), (dict, Run)])
+def test_evaluate_matches_query_ids(qrels_cls, run_cls):
+    qrels = qrels_cls({"b": {"second": 1}, "a": {"first": 1}})
+    run = run_cls({"a": {"first": 1.0}, "b": {"second": 1.0}})
+    assert evaluate(qrels, run, "mrr") == 1.0
+
+
 # BINARY RELEVANCE =============================================================
 # hits -------------------------------------------------------------------------
 def test_hits_single():  # OK
