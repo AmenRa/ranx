@@ -133,6 +133,14 @@ def evaluate(
 
     if isinstance(qrels, (Qrels, dict)) and isinstance(run, (Run, dict)):
         check_keys(qrels, run)
+        # Metric kernels pair query arrays by position. Preserve qrels order for
+        # two dictionaries and use the object's sorted order for mixed inputs.
+        if isinstance(qrels, dict) and isinstance(run, dict):
+            run = {qid: run[qid] for qid in qrels}
+        elif isinstance(qrels, dict):
+            qrels = {qid: qrels[qid] for qid in sorted(qrels)}
+        elif isinstance(run, dict):
+            run = {qid: run[qid] for qid in sorted(run)}
 
     _qrels = convert_qrels(qrels)
     _run = convert_run(run)
