@@ -15,12 +15,8 @@ def _interpolated_precision(qrels, run, rel_lvl):
         return np.zeros(11)
 
     # Compute cutoffs ----------------------------------------------------------
-    cutoff_percents = np.array([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
-    cutoffs = np.empty(cutoff_percents.shape[0], dtype=np.int64)
-
-    # Transform percentage-based cutoffs to num of relevants
-    for i in range(cutoffs.shape[0]):
-        cutoffs[i] = int(cutoff_percents[i] * qrels.shape[0] + 0.9)
+    # ceil(i * num_relevant / 10), without rounding at decimal boundaries.
+    cutoffs = (np.arange(11) * qrels.shape[0] + 9) // 10
 
     # Find relevants -----------------------------------------------------------
     k = run.shape[0]

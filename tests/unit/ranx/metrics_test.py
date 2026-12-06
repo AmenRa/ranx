@@ -313,3 +313,11 @@ def test_ndcg_burges():
     )
 
     assert np.allclose(rm.ndcg(y_true, y_pred_3, k)[0], 0.0)
+
+
+def test_interpolated_precision_at_unreached_recall():
+    # 16 of 23 relevant documents reach 60% recall, but fall short of 70%.
+    qrels = np.column_stack((np.arange(23), np.ones(23, dtype=int)))
+    run = qrels[:16].copy()
+    scores = rm.interpolated_precision_at_recall(List([qrels]), List([run]))
+    np.testing.assert_array_equal(scores[0], [1] * 7 + [0] * 4)
