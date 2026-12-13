@@ -58,7 +58,8 @@ class Run(object):
 
             # Doc IDs
             doc_ids = [list(doc.keys()) for doc in run.values()]
-            max_len = max(len(y) for x in doc_ids for y in x)
+            # All queries may have zero hits. NumPy still needs a string width.
+            max_len = max((len(y) for x in doc_ids for y in x), default=1)
             dtype = f"<U{max_len}"
             doc_ids = TypedList([np.array(x, dtype=dtype) for x in doc_ids])
 
@@ -236,26 +237,7 @@ class Run(object):
             Run: ranx.Run
         """
 
-        # Query IDs
-        q_ids = list(d.keys())
-        q_ids = TypedList(q_ids)
-
-        # Doc IDs
-        doc_ids = [list(doc.keys()) for doc in d.values()]
-        max_len = max(len(y) for x in doc_ids for y in x)
-        dtype = f"<U{max_len}"
-        doc_ids = TypedList([np.array(x, dtype=dtype) for x in doc_ids])
-
-        # Scores
-        scores = [list(doc.values()) for doc in d.values()]
-        scores = TypedList([np.array(x, dtype=float) for x in scores])
-
-        run = Run()
-        run.run = create_and_sort(q_ids, doc_ids, scores)
-        run.sorted = True
-        run.name = name
-
-        return run
+        return Run(d, name=name)
 
     @staticmethod
     def from_file(path: str, kind: str = None, name: str = None):
