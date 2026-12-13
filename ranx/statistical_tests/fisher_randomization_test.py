@@ -24,6 +24,9 @@ def fisher_randomization_test(
     For further details, see Smucker et al. A Comparison of Statistical Significance Tests for Information Retrieval Evaluation, CIKM '07.
 
     """
+    if not np.isfinite(control).all() or not np.isfinite(treatment).all():
+        raise ValueError("Fisher's randomization test requires finite scores")
+
     np.random.seed(random_seed)
 
     control_mean = control.mean()
