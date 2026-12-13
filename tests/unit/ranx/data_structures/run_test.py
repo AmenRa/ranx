@@ -44,6 +44,15 @@ def test_init():
     assert run.name == "bm25"
 
 
+@pytest.mark.parametrize("factory", [Run, Run.from_dict])
+@pytest.mark.parametrize("data", [{"q1": {}}, {"q1": {}, "q2": {}}, {"q1": {}, "q2": {"doc": 1.0}}])
+def test_empty_rankings(factory, data):
+    run = factory(data, name="empty")
+    assert run.name == "empty"
+    assert run.size == len(data)
+    assert run.to_dict() == data
+
+
 def test_size():
     run = Run()
 
