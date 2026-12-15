@@ -69,3 +69,12 @@ def test_rank_biased_precision(qrels, run):
     scores = rank_biased_precision(qrels, run, 0.95)
     assert len(scores) == len(qrels)
     assert round(scores[0], 4) == 0.1881
+
+
+@pytest.mark.parametrize("rel_lvl, expected", [(1, 1.75), (2, 1.5), (4, 0.0)])
+def test_rank_biased_precision_graded_relevance(run, rel_lvl, expected):
+    qrels = Qrels({"q1": {"d1": 3, "d2": 1}}).to_typed_list()
+
+    scores = rank_biased_precision(qrels, run, p=0.5, rel_lvl=rel_lvl)
+
+    assert scores[0] == expected
