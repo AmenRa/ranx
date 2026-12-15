@@ -99,7 +99,11 @@ $$
 where,
 
 - $p$ is the persistence value;
-- $r_i$ is either 0 or 1, whether the $i$-th ranked document is non-relevant or relevant, respectively.
+- $r_i$ is the original relevance judgment of the $i$-th ranked document if it is at least `rel_lvl` (default 1), and 0 otherwise, including for unjudged documents.
+
+RBP uses each retained grade as its raw gain. `Qrels` stores integer judgments, so grades greater than 1 can produce RBP scores greater than 1. Interpret the result on the supplied judgment scale.
+
+For example, with `p=0.5`, retrieved judgments `3, 1` give `(1 - 0.5) * (3 + 0.5 * 1) = 1.75`. With `rel_lvl=2`, the second judgment is excluded and the score is `1.5`. In `evaluate`, the latter is requested as `rbp.5-l2`.
 
 ## (Mean) Reciprocal Rank
 ---
