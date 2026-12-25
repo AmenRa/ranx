@@ -50,7 +50,7 @@ def compare(
 
     Args:
         qrels (Qrels): Qrels.
-        runs (List[Run]): List of runs.
+        runs (List[Run]): List of runs. Names must be unique, including the default names `run_1`, `run_2`, etc. assigned by position.
         metrics (Union[List[str], str]): Metric or list of metrics.
         n_permutations (int, optional): Number of permutation to perform during statistical testing (Fisher's Randomization Test is used by default). Defaults to 1000.
         max_p (float, optional): Maximum p-value to consider an increment as statistically significant. Defaults to 0.01.
@@ -67,16 +67,20 @@ def compare(
     metrics = format_metrics(metrics)
     assert all(isinstance(m, str) for m in metrics), "Metrics error"
 
-    model_names = []
+    named_runs = {}
+    for i, run in enumerate(runs, start=1):
+        model_name = run.name if run.name is not None else f"run_{i}"
+        if model_name in named_runs:
+            raise ValueError(f"Run names must be unique. Found {model_name!r} twice.")
+        named_runs[model_name] = run
+
+    model_names = list(named_runs)
     results = defaultdict(dict)
 
     metric_scores = {}
 
     # Compute scores for each run for each query -------------------------------
-    for i, run in enumerate(runs):
-        model_name = run.name if run.name is not None else f"run_{i+1}"
-        model_names.append(model_name)
-
+    for model_name, run in named_runs.items():
         metric_scores[model_name] = evaluate(
             qrels=qrels,
             run=run,
