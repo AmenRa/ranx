@@ -69,6 +69,33 @@ def metrics():
 
 
 # TESTS ========================================================================
+@pytest.mark.parametrize("names", [("bm25", "bm25"), ("run_2", None)])
+def test_compare_rejects_duplicate_run_names(names):
+    qrels = Qrels({"q1": {"a": 1}, "q2": {"b": 1}})
+    runs = [
+        Run({"q1": {"a": 1.0}, "q2": {"b": 1.0}}, name=names[0]),
+        Run({"q1": {"c": 1.0}, "q2": {"b": 1.0}}, name=names[1]),
+    ]
+
+    with pytest.raises(ValueError, match="unique"):
+        compare(qrels, runs, "mrr")
+
+    assert all(not run.scores for run in runs)
+
+
+def test_compare_unnamed_runs():
+    qrels = Qrels({"q1": {"a": 1}, "q2": {"b": 1}})
+    runs = [
+        Run({"q1": {"a": 1.0}, "q2": {"b": 1.0}}),
+        Run({"q1": {"c": 1.0}, "q2": {"b": 1.0}}),
+    ]
+
+    report = compare(qrels, runs, "mrr")
+
+    assert report.model_names == ["run_1", "run_2"]
+    assert report.results == {"run_1": {"mrr": 1.0}, "run_2": {"mrr": 0.5}}
+
+
 def test_report(qrels, runs, metrics):
     report = compare(qrels, runs, metrics)
 
