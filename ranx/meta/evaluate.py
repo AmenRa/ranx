@@ -166,4 +166,4 @@ def evaluate(
             else:
                 metric_scores_dict[m] = np.mean(scores)
 
-    return metric_scores_dict[m] if len(metrics) == 1 else metric_scores_dict
+    return metric_scores_dict[metric] if len(metrics) == 1 else metric_scores_dict
