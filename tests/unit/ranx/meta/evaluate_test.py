@@ -495,6 +495,32 @@ def test_python_dict_2():
     assert x == y
 
 
+@pytest.mark.parametrize(
+    "as_qrels, as_run", [(False, False), (True, False), (False, True)]
+)
+def test_evaluate_aligns_query_ids(as_qrels, as_run):
+    judgments = {"q2": {"d2": 1}, "q1": {"d1": 1}}
+    rankings = {"q2": {"other": 2.0, "d2": 1.0}, "q1": {"d1": 1.0}}
+    if not as_qrels and not as_run:
+        rankings = dict(reversed(list(rankings.items())))
+    qrels = Qrels(judgments) if as_qrels else judgments
+    run = Run(rankings) if as_run else rankings
+
+    scores = evaluate(qrels, run, ["mrr", "precision@1"], return_mean=False)
+    np.testing.assert_array_equal(scores["mrr"], [1.0, 0.5])
+    np.testing.assert_array_equal(scores["precision@1"], [1.0, 0.0])
+    if as_run:
+        assert run.scores["mrr"] == {"q1": 1.0, "q2": 0.5}
+
+
+def test_evaluate_preserves_dict_order_with_positional_run():
+    qrels = {"q2": {"d2": 1}, "q1": {"d1": 1}}
+    run = np.array([[[hash("d2"), 1.0]], [[hash("other"), 1.0]]])
+    np.testing.assert_array_equal(
+        evaluate(qrels, run, "mrr", return_mean=False), [1.0, 0.0]
+    )
+
+
 def test_keys_control():
     # Create empty Qrels
     qrels = Qrels()

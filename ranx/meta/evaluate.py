@@ -111,7 +111,7 @@ def evaluate(
         qrels (Union[ Qrels, Dict[str, Dict[str, Number]], nb.typed.typedlist.List, np.ndarray, ]): Qrels.
         run (Union[ Run, Dict[str, Dict[str, Number]], nb.typed.typedlist.List, np.ndarray, ]): Run.
         metrics (Union[List[str], str]): Metrics or list of metric to compute.
-        return_mean (bool, optional): Whether to return the metric scores averaged over the query set or the scores for individual queries. Defaults to True.
+        return_mean (bool, optional): Whether to return the metric scores averaged over the query set or the scores for individual queries. When both inputs have query IDs, individual scores follow sorted query ID order. Defaults to True.
         threads (int, optional): Number of threads to use, zero means all the available threads. Defaults to 0.
         save_results_in_run (bool, optional): Save metric scores for each query in the input `run`. Defaults to True.
         make_comparable (bool, optional): Adds empty results for queries missing from the run and removes those not appearing in qrels. Defaults to False.
@@ -133,6 +133,14 @@ def evaluate(
 
     if isinstance(qrels, (Qrels, dict)) and isinstance(run, (Run, dict)):
         check_keys(qrels, run)
+        # The metric kernels pair queries by position. Match the key order
+        # used by Qrels and Run before conversion drops the dictionary keys.
+        if isinstance(qrels, dict) or isinstance(run, dict):
+            query_ids = sorted(qrels.keys())
+            if isinstance(qrels, dict):
+                qrels = {qid: qrels[qid] for qid in query_ids}
+            if isinstance(run, dict):
+                run = {qid: run[qid] for qid in query_ids}
 
     _qrels = convert_qrels(qrels)
     _run = convert_run(run)
