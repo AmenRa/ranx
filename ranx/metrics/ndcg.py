@@ -31,6 +31,12 @@ def _dcg(qrels, run, k, rel_lvl, jarvelin):
                 weighted_hit_list[i] = qrels[j, 1]
                 break
 
+    return _discounted_gain(weighted_hit_list, jarvelin)
+
+
+@njit(cache=True)
+def _discounted_gain(weighted_hit_list, jarvelin):
+    k = len(weighted_hit_list)
     if jarvelin:
         # Järvelin et al. formulation (see http://doi.acm.org/10.1145/582415.582418)
         return np.sum(weighted_hit_list / np.log2(np.arange(1, k + 1) + 1))
@@ -50,7 +56,13 @@ def _dcg_parallel(qrels, run, k, rel_lvl, jarvelin):
 
 @njit(cache=True)
 def _idcg(qrels, k, rel_lvl, jarvelin):
-    return _dcg(qrels, qrels, k, rel_lvl, jarvelin)
+    # The ideal ranking only needs grades, not a document lookup per rank.
+    # Qrels are normally sorted, but direct array inputs need not be.
+    grades = clean_qrels(qrels, rel_lvl)[:, 1]
+    if np.any(grades[1:] > grades[:-1]):
+        grades = np.sort(grades)[::-1]
+    k = fix_k(k, grades)
+    return _discounted_gain(grades[:k].astype(np.float64), jarvelin)
 
 
 @njit(cache=True)

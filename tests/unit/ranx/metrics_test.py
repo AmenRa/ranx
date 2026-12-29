@@ -207,6 +207,19 @@ def test_dcg_jarvelin():
     assert np.allclose(rm.dcg(y_true, y_pred_3, k)[0], 0.0)
 
 
+def test_ndcg_uses_ideal_order_for_array_judgments():
+    qrels = np.array([[[1, 0], [2, 1], [3, 3], [4, 2]]])
+    perfect_run = np.array([[[3, 4], [4, 3], [2, 2], [1, 1]]])
+    original = qrels.copy()
+
+    for measure in (rm.ndcg, rm.ndcg_burges):
+        for cutoff in (0, 1, 2, 10):
+            for threshold in (1, 2, 4):
+                score = measure(qrels, perfect_run, k=cutoff, rel_lvl=threshold)
+                assert np.allclose(score, [0.0 if threshold == 4 else 1.0])
+    np.testing.assert_array_equal(qrels, original)
+
+
 def test_ndcg_jarvelin():
     # List of IDs ordered by descending order of true relevance
     y_true = np.array([[[2, 5], [4, 4], [5, 3], [10, 2]]])
